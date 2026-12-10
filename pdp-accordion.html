@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POP Shop — PDP · Option 4 (accordion, neutral default)</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --surface:#0d0d0d; --surface-2:#1a1a1a; --surface-3:#242424;
+    --text:#f2f2f2; --text-2:#b3b3b3; --text-3:#808080;
+    --border:#262626; --border-2:#333;
+    --coin:#E04A1F; --coin-grad:linear-gradient(180deg,#FF6638,#E04A1F);
+    --green:#34c759; --green-dim:rgba(52,199,89,.13);
+    --price-strip:linear-gradient(90deg,#1b3bd6,#2f59ff);
+    --cta:#f5f5f5; --cta-ink:#0d0d0d;
+  }
+  body{background:#141414;display:flex;justify-content:center;align-items:flex-start;
+    min-height:100vh;padding:40px 16px 56px;font-family:'Figtree',sans-serif}
+  .stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .cap{color:#8a8a8a;font-size:12.5px;font-weight:600;max-width:393px;text-align:center}
+
+  .phone{width:393px;height:852px;background:var(--surface);border-radius:48px;overflow:hidden;
+    position:relative;box-shadow:0 32px 80px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.08);
+    display:flex;flex-direction:column}
+
+  .status-bar{padding:14px 26px 0;display:flex;justify-content:space-between;align-items:center}
+  .status-bar .time{font-size:15px;font-weight:700;color:var(--text)}
+  .batt{width:22px;height:11px;border:1.4px solid var(--text);border-radius:3px;position:relative}
+  .batt::before{content:'';position:absolute;left:1.4px;top:1.4px;bottom:1.4px;width:70%;background:var(--text);border-radius:1px}
+
+  .top-bar{padding:8px 16px 6px;display:flex;align-items:center;justify-content:space-between}
+  .icon-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center;
+    background:var(--surface-2);border-radius:50%;position:relative;cursor:pointer}
+  .icon-btn svg{width:18px;height:18px}
+  .top-actions{display:flex;gap:8px;align-items:center}
+  .cart-count{position:absolute;top:-2px;right:-2px;width:16px;height:16px;background:var(--coin);
+    border-radius:50%;font-size:9px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center}
+  .coin-pill{display:flex;align-items:center;gap:5px;background:var(--surface-2);border-radius:999px;padding:6px 11px 6px 6px}
+  .coin-pip{background:var(--coin-grad);color:#fff;border-radius:50%;display:inline-flex;align-items:center;
+    justify-content:center;font-weight:800;flex-shrink:0;width:18px;height:18px;font-size:10px}
+  .coin-pill .lbl{font-size:13px;font-weight:700;color:var(--text)}
+
+  .content{flex:1;overflow-y:auto;padding-bottom:128px;scrollbar-width:none}
+  .content::-webkit-scrollbar{width:0}
+
+  .gallery{padding:2px 12px 0;position:relative}
+  .slide{background:linear-gradient(180deg,#1c1c1c,#131313);border-radius:20px;height:238px;
+    display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .slide img{width:168px;height:168px;object-fit:contain;filter:drop-shadow(0 20px 28px rgba(0,0,0,.6))}
+  .deal-flag{position:absolute;top:12px;left:12px;gap:6px;display:flex;align-items:center;gap:5px;
+    background:linear-gradient(90deg,#FF6638,#E04A1F);border-radius:999px;padding:5px 10px 5px 8px;
+    font-size:11px;font-weight:800;color:#fff;letter-spacing:.01em}
+  .dots{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:5px}
+  .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28)}
+  .dot.active{width:18px;border-radius:3px;background:#fff}
+
+  .info{padding:11px 18px 0}
+  .brand{font-size:12px;font-weight:600;color:var(--text-3)}
+  .title{font-size:17px;font-weight:600;color:var(--text);line-height:23px;margin-top:3px}
+  .rating{display:inline-flex;align-items:center;gap:5px;background:var(--surface-2);border-radius:8px;
+    padding:4px 9px;font-size:12.5px;font-weight:700;color:var(--text);margin-top:8px}
+  .rating .star{color:#34c759}
+  .rating .n{color:var(--text-3);font-weight:600}
+
+  /* ── headline price: demoted to a single quiet line ── */
+  .price-row{display:flex;align-items:baseline;gap:7px;padding:9px 18px 0}
+  .price-main{font-size:15px;font-weight:700;color:var(--text-2);text-decoration:line-through}
+  .price-mrp{font-size:12px;font-weight:500;color:var(--text-3)}
+  .price-off{font-size:12px;font-weight:700;color:var(--green)}
+  .price-note{padding:3px 18px 0;font-size:11px;font-weight:500;color:var(--text-3)}
+
+  /* ══ PRICE OPTIONS (the construct) ══ */
+  .opts{padding:13px 18px 4px}
+  .opts-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}
+  .opts-title{font-size:13px;font-weight:700;color:var(--text);letter-spacing:.01em}
+  .opts-hint{font-size:11px;font-weight:600;color:var(--text-3)}
+
+  .opt{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;
+    margin-bottom:9px;overflow:hidden;cursor:pointer;transition:border-color .18s,background .18s}
+  .opt.sel{border-color:var(--border-2);background:var(--surface-3)}
+  .opt-main{display:flex;align-items:center;gap:11px;padding:13px 13px}
+  .radio{width:19px;height:19px;border-radius:50%;border:1.6px solid var(--border-2);flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;transition:border-color .18s}
+  .opt.sel .radio{border-color:var(--text)}
+  .opt.sel .radio::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--text)}
+  .opt-body{flex:1;min-width:0}
+  .opt-name{display:flex;align-items:center;gap:7px}
+  .opt-name .nm{font-size:13.5px;font-weight:700;color:var(--text)}
+  .opt-name .nm em{font-family:'Playfair Display',serif;font-style:italic;font-weight:700;letter-spacing:-.2px}
+  .tag{font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+    border-radius:999px;padding:3px 7px;background:var(--green-dim);color:var(--green)}
+  .opt-sub{font-size:11.5px;font-weight:500;color:var(--text-3);margin-top:3px}
+  .opt-price{text-align:right;flex-shrink:0}
+  .opt-price .amt{font-size:18px;font-weight:800;color:var(--text);letter-spacing:-.4px}
+  .opt.sel .opt-price .amt{color:var(--text)}
+  .opt-price .delta{font-size:10.5px;font-weight:700;color:var(--text-3);margin-top:2px}
+  .opt-price .delta.save{color:var(--text-3)}
+
+  /* expansion */
+  .opt-exp{max-height:0;overflow:hidden;transition:max-height .28s ease}
+  .opt.sel .opt-exp{max-height:420px}
+  .exp-inner{padding:0 13px 13px 43px}
+
+  .emi-strip{display:flex;gap:7px;margin-bottom:11px}
+  .emi{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+    border-radius:9px;padding:7px 8px}
+  .emi .m{font-size:9px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3)}
+  .emi .a{font-size:13.5px;font-weight:800;color:var(--text);margin-top:2px}
+  .emi.now{background:#fff;border-color:transparent}
+  .emi.now .m{color:#4a4a4a}
+  .emi.now .a{color:#0d0d0d}
+
+  .disc{font-size:10.5px;font-weight:500;color:var(--text-3);line-height:15px;
+    margin-top:9px;padding-top:9px;border-top:.5px solid rgba(255,255,255,.08)}
+  .offer{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:.5px solid rgba(255,255,255,.07)}
+  .offer:first-child{border-top:none}
+  .offer-ic{width:22px;height:22px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;
+    justify-content:center;font-size:11px;background:var(--surface-3)}
+  .offer-tx{flex:1;min-width:0}
+  .offer-tx .l{font-size:12px;font-weight:600;color:var(--text-2)}
+  .offer-tx .l b{color:var(--text);font-weight:800}
+  .offer-tx .s{font-size:10.5px;font-weight:500;color:var(--text-3);margin-top:1px}
+  .sw{width:38px;height:22px;border-radius:999px;border:none;flex-shrink:0;padding:0;cursor:pointer;
+    position:relative;background:var(--surface-3);transition:background .2s}
+  .sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;
+    background:#8a8a8a;transition:transform .2s,background .2s}
+  .sw.on{background:var(--green)}
+  .sw.on::after{transform:translateX(16px);background:#fff}
+  .apply.na{background:transparent;border:none;font-family:'Figtree',sans-serif;
+    font-size:10.5px;font-weight:700;color:var(--text-3);cursor:default;flex-shrink:0}
+  .offer.muted{opacity:.42}
+
+  .timer{display:inline-flex;align-items:center;gap:3px;margin-left:4px;vertical-align:middle}
+  .timer .cell{background:rgba(224,74,31,.18);border:.5px solid rgba(255,102,56,.35);border-radius:4px;
+    padding:1px 4px;font-size:10px;font-weight:800;color:#FF8257;font-variant-numeric:tabular-nums}
+  .timer .sep{font-size:10px;font-weight:800;color:#FF8257}
+  .deal-flag .timer .cell{background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.3);color:#fff}
+  .deal-flag .timer .sep{color:#fff}
+
+  .total{display:flex;align-items:center;justify-content:space-between;margin-top:10px;
+    padding-top:10px;border-top:.5px dashed rgba(255,255,255,.14)}
+  .total .l{font-size:11.5px;font-weight:700;color:var(--text-3)}
+  .total .v{font-size:13px;font-weight:800;color:var(--green)}
+
+  .sect{padding:16px 18px;border-top:.5px solid var(--border);margin-top:8px}
+  .sect-label{font-size:13px;font-weight:600;color:var(--text-3);margin-bottom:10px}
+  .size-chips{display:flex;gap:8px}
+  .size-chip{min-width:46px;padding:9px 0;text-align:center;border-radius:9px;font-size:13px;
+    font-weight:700;border:1px solid var(--border);color:var(--text-2);background:var(--surface-2);cursor:pointer}
+  .size-chip.selected{border-color:var(--text);color:var(--text);background:var(--surface-3)}
+
+  .bench{display:flex;gap:0;padding:14px 18px 20px;border-top:.5px solid var(--border)}
+  .bcol{flex:1;text-align:center}
+  .bcol .bi{font-size:16px}
+  .bcol .bl{font-size:10.5px;font-weight:600;color:var(--text-3);margin-top:4px;line-height:14px}
+
+  .sticky{position:absolute;bottom:0;left:0;right:0;padding:12px 16px 28px;
+    background:linear-gradient(to top,var(--surface) 64%,rgba(13,13,13,0));backdrop-filter:blur(30px)}
+  .pay-line{display:flex;align-items:center;justify-content:space-between;padding:0 4px 9px}
+  .pay-line .pl{font-size:12px;font-weight:600;color:var(--text-3)}
+  .pay-line .pv{font-size:14px;font-weight:800;color:var(--text)}
+  .pay-line .pv s{color:var(--text-3);font-weight:500;margin-right:6px}
+  .cta-row{display:flex;gap:9px}
+  .btn{flex:1;border:none;border-radius:999px;padding:15px 10px;font-family:'Figtree',sans-serif;
+    font-size:15px;font-weight:800;cursor:pointer}
+  .btn.ghost{flex:0 0 118px;background:var(--surface-2);color:var(--text);border:1px solid var(--border-2)}
+  .btn.primary{background:var(--cta);color:var(--cta-ink)}
+
+  .toast{position:absolute;left:16px;right:16px;bottom:108px;background:#2a2a2a;border:1px solid var(--border-2);
+    border-radius:12px;padding:11px 13px;font-size:12px;font-weight:600;color:var(--text);
+    opacity:0;transform:translateY(8px);transition:.22s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><div class="batt"></div></div>
+
+    <div class="top-bar">
+      <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div class="top-actions">
+        <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg></div>
+        <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2"><path d="M12 20s-7-4.6-7-9.4A4 4 0 0112 8a4 4 0 017 2.6C19 15.4 12 20 12 20z"/></svg></div>
+        <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linejoin="round"><path d="M4 5h2l2 11h10l2-8H7"/><circle cx="10" cy="19" r="1.4" fill="#f2f2f2"/><circle cx="17" cy="19" r="1.4" fill="#f2f2f2"/></svg><span class="cart-count">1</span></div>
+        <div class="coin-pill"><span class="coin-pip">P</span><span class="lbl">9,940</span></div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="gallery">
+        <div class="slide">
+          <img src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=600&q=80" alt="">
+          <div class="dots"><span class="dot active"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        </div>
+      </div>
+
+      <div class="info">
+        <div class="brand">Noise</div>
+        <div class="title">ColorFit Pro 5 Max Smartwatch, 1.96" AMOLED</div>
+        <div class="rating"><span class="star">★</span>4.5 <span class="n">· 1,268</span></div>
+      </div>
+
+      <div class="price-row">
+        <span class="price-main">₹3,000</span>
+        <span class="price-mrp">MRP ₹5,000</span>
+        <span class="price-off">40% off</span>
+      </div>
+      <div class="price-note">Inclusive of all taxes · price before POP offers</div>
+
+      <div class="opts">
+        <div class="opts-head">
+          <span class="opts-title">Choose how to pay</span>
+        </div>
+
+        <!-- 1 · Pay in full (default) -->
+        <div class="opt sel" id="opt-full">
+          <div class="opt-main">
+            <div class="radio"></div>
+            <div class="opt-body">
+              <div class="opt-name"><span class="nm">Pay in full</span></div>
+              <div class="opt-sub">One payment today · UPI, card or cash on delivery</div>
+            </div>
+            <div class="opt-price"><div class="amt" id="full-amt">₹2,700</div><div class="delta" id="full-delta"></div></div>
+          </div>
+          <div class="opt-exp"><div class="exp-inner">
+            <div class="offer">
+              <div class="offer-ic"><span class="coin-pip" style="width:16px;height:16px;font-size:9px">P</span></div>
+              <div class="offer-tx"><div class="l">POPcoins <b>−₹300</b></div><div class="s">Uses 300 of your 9,940 coins</div></div>
+              <button class="sw on" data-k="fullCoins" aria-label="POPcoins"></button>
+            </div>
+            <div class="disc">Payable today in one instalment by UPI, card or cash on delivery. No processing fee.</div>
+          </div></div>
+        </div>
+
+        <!-- 2 · POPchop (credit) -->
+        <div class="opt" id="opt-chop">
+          <div class="opt-main">
+            <div class="radio"></div>
+            <div class="opt-body">
+              <div class="opt-name"><span class="nm">Pay in 3 with <em>POPchop</em></span></div>
+              <div class="opt-sub" id="chop-sub">Credit facility · ₹0 today, then 3 instalments · 0% interest</div>
+            </div>
+            <div class="opt-price"><div class="amt" id="chop-amt">₹2,670</div><div class="delta" id="chop-delta"></div></div>
+          </div>
+          <div class="opt-exp"><div class="exp-inner">
+            <div class="emi-strip" id="chop-emis">
+              <div class="emi now"><div class="m">Now</div><div class="a">₹0</div></div>
+              <div class="emi"><div class="m">Nov 14</div><div class="a">₹890</div></div>
+              <div class="emi"><div class="m">Dec 14</div><div class="a">₹890</div></div>
+              <div class="emi"><div class="m">Jan 14</div><div class="a">₹890</div></div>
+            </div>
+            <div class="offer">
+              <div class="offer-ic"><span class="coin-pip" style="width:16px;height:16px;font-size:9px">P</span></div>
+              <div class="offer-tx"><div class="l">POPcoins <b>−₹330</b></div><div class="s">Extra ₹30 off using POPchop · 330 coins</div></div>
+              <button class="sw on" data-k="chopCoins" aria-label="POPcoins"></button>
+            </div>
+            <div class="disc" id="chop-disc">POPchop is a credit facility: ₹0 today, then 3 monthly instalments of ₹890. 0% interest, no processing fee. Missed instalments may affect your credit score; full terms shown before you confirm.</div>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="sect">
+        <div class="sect-label">Colour</div>
+        <div class="size-chips">
+          <div class="size-chip selected">Black</div><div class="size-chip">Silver</div><div class="size-chip">Rose</div>
+        </div>
+      </div>
+
+      <div class="bench">
+        <div class="bcol"><div class="bi">🔒</div><div class="bl">Secure<br>payments</div></div>
+        <div class="bcol"><div class="bi">📦</div><div class="bl">COD<br>available</div></div>
+        <div class="bcol"><div class="bi">↩️</div><div class="bl">7-day<br>return</div></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="sticky">
+      <div class="pay-line">
+        <span class="pl" id="pay-label">Paying today</span>
+        <span class="pv" id="pay-value">Total ₹2,700</span>
+      </div>
+      <div class="cta-row">
+        
+        <button class="btn primary" id="buy-btn">Add to cart</button>
+      </div>
+    </div>
+  </div>
+  <div class="cap"><b>Option 4 — PDP, accordion (base variant).</b> Same construct as before, neutralised: no pre-selection of credit, no “Best price” badge, no loss framing.</div>
+</div>
+
+<script>
+  const LIST = 3000;
+  const state = { sel:'full', chopCoins:true, fullCoins:true };   /* default = non-credit option */
+  const rupee = n => '₹' + n.toLocaleString('en-IN');
+
+  function prices(){
+    return {
+      chop: LIST - (state.chopCoins?330:0),
+      full: LIST - (state.fullCoins?300:0)
+    };
+  }
+
+  function render(){
+    const p = prices();
+    const best = Math.min(p.chop, p.full);
+
+    ['chop','full'].forEach(k=>{
+      document.getElementById(k+'-amt').textContent = rupee(p[k]);
+      document.getElementById(k+'-delta').textContent = 'incl. coin discount';
+      document.getElementById('opt-'+k).classList.toggle('sel', state.sel===k);
+    });
+
+    const per = Math.round(p.chop/3);
+    document.querySelectorAll('#chop-emis .emi').forEach((el,i)=>{ if(i>0) el.querySelector('.a').textContent = rupee(per); });
+    document.getElementById('chop-disc').textContent =
+      'POPchop is a credit facility: ₹0 today, then 3 monthly instalments of ' + rupee(per) +
+      '. 0% interest, no processing fee. Missed instalments may affect your credit score; full terms shown before you confirm.';
+
+    document.querySelectorAll('.sw[data-k]').forEach(b=> b.classList.toggle('on', !!state[b.dataset.k]));
+
+    const payLabel = document.getElementById('pay-label'), payValue = document.getElementById('pay-value');
+    const buy = document.getElementById('buy-btn');
+    if(state.sel==='chop'){
+      payLabel.textContent = 'Pay ₹0 today · then ' + rupee(per) + ' × 3';
+      payValue.innerHTML = 'Total ' + rupee(p.chop);
+      buy.textContent = 'Add to cart';
+    } else {
+      payLabel.textContent = 'One payment today';
+      payValue.innerHTML = 'Total ' + rupee(p[state.sel]);
+      buy.textContent = 'Add to cart';
+    }
+  }
+
+  function pick(k){
+    if(state.sel===k) return;
+    state.sel = k; render();
+
+  }
+
+  let t;
+  function toast(msg){
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(t); t = setTimeout(()=>el.classList.remove('show'), 2600);
+  }
+
+  document.getElementById('buy-btn').addEventListener('click', ()=>{
+    location.href = 'cart-onecta.html#m=' + (state.sel === 'chop' ? 'chop' : 'full');
+  });
+  document.querySelectorAll('.opt').forEach(el=>
+    el.addEventListener('click', ()=> pick(el.id.replace('opt-',''))));
+  document.querySelectorAll('.sw[data-k]').forEach(b=>
+    b.addEventListener('click', e=>{
+      e.stopPropagation();
+      state[b.dataset.k] = !state[b.dataset.k]; render();
+      toast(state[b.dataset.k] ? 'Offer applied' : 'Offer removed — price went up');
+    }));
+  render();
+</script>
+</body>
+</html>

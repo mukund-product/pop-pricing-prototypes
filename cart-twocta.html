@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POP Shop — Cart · Option 1 (two CTAs)</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --surface:#0d0d0d; --surface-2:#1a1a1a; --surface-3:#242424;
+    --text:#f2f2f2; --text-2:#b3b3b3; --text-3:#808080;
+    --border:#262626; --border-2:#333;
+    --coin:#E04A1F; --coin-grad:linear-gradient(180deg,#FF6638,#E04A1F);
+    --green:#34c759;
+    --cta:#f5f5f5; --cta-ink:#0d0d0d;
+  }
+  body{background:#141414;display:flex;justify-content:center;align-items:flex-start;
+    min-height:100vh;padding:40px 16px 56px;font-family:'Figtree',sans-serif}
+  .stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .cap{color:#8a8a8a;font-size:12.5px;font-weight:600;max-width:393px;text-align:center;line-height:18px}
+  .cap b{color:#e6e6e6}
+
+  .phone{width:393px;height:852px;background:var(--surface);border-radius:48px;overflow:hidden;
+    position:relative;box-shadow:0 32px 80px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.08);
+    display:flex;flex-direction:column}
+  .status-bar{padding:14px 26px 0;display:flex;justify-content:space-between;align-items:center}
+  .status-bar .time{font-size:15px;font-weight:700;color:var(--text)}
+  .batt{width:22px;height:11px;border:1.4px solid var(--text);border-radius:3px;position:relative}
+  .batt::before{content:'';position:absolute;left:1.4px;top:1.4px;bottom:1.4px;width:70%;background:var(--text);border-radius:1px}
+
+  .top-bar{padding:8px 16px 6px;display:flex;align-items:center;justify-content:space-between}
+  .icon-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center;
+    background:var(--surface-2);border-radius:50%;cursor:pointer}
+  .icon-btn svg{width:18px;height:18px}
+  .screen-title{font-size:17px;font-weight:700;color:var(--text)}
+  .coin-pill{display:flex;align-items:center;gap:5px;background:var(--surface-2);border-radius:999px;padding:6px 11px 6px 6px}
+  .coin-pip{background:var(--coin-grad);color:#fff;border-radius:50%;display:inline-flex;align-items:center;
+    justify-content:center;font-weight:800;flex-shrink:0;width:18px;height:18px;font-size:10px}
+  .coin-pill .lbl{font-size:13px;font-weight:700;color:var(--text)}
+
+  .content{flex:1;overflow-y:auto;padding-bottom:152px;scrollbar-width:none}
+  .content::-webkit-scrollbar{width:0}
+
+  .addr{margin:6px 16px 0;background:var(--surface-2);border-radius:12px;padding:11px 13px;
+    display:flex;align-items:center;gap:10px}
+  .addr .pin{font-size:15px}
+  .addr .t{flex:1;min-width:0}
+  .addr .t .l{font-size:12.5px;font-weight:700;color:var(--text)}
+  .addr .t .s{font-size:11px;font-weight:500;color:var(--text-3);margin-top:1px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .addr .ch{font-size:11.5px;font-weight:700;color:var(--text-2)}
+
+  .item{display:flex;gap:11px;padding:14px 16px;border-bottom:.5px solid var(--border)}
+  .item .thumb{width:62px;height:62px;border-radius:10px;background:#f1f1f1;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .item .thumb img{width:48px;height:48px;object-fit:contain}
+  .item .d{flex:1;min-width:0}
+  .item .d .b{font-size:11px;font-weight:600;color:var(--text-3)}
+  .item .d .n{font-size:13.5px;font-weight:600;color:var(--text);margin-top:1px;line-height:18px}
+  .item .d .m{font-size:11px;font-weight:500;color:var(--text-3);margin-top:3px}
+  .item .d .p{font-size:14px;font-weight:800;color:var(--text);margin-top:5px}
+  .item .d .p s{font-size:11.5px;font-weight:500;color:var(--text-3);margin-left:5px}
+  .qty{display:flex;align-items:center;gap:9px;background:var(--surface-2);border-radius:999px;
+    padding:5px 10px;height:30px;align-self:flex-start}
+  .qty span{font-size:13px;font-weight:700;color:var(--text)}
+  .qty b{font-size:14px;font-weight:700;color:var(--text-2);cursor:pointer}
+
+  .coinrow{margin:14px 16px 0;background:var(--surface-2);border:1px solid var(--border);
+    border-radius:12px;padding:12px 13px;display:flex;align-items:center;gap:11px}
+  .coinrow .t{flex:1;min-width:0}
+  .coinrow .t .l{font-size:13px;font-weight:700;color:var(--text)}
+  .coinrow .t .s{font-size:11px;font-weight:500;color:var(--text-3);margin-top:2px}
+  .sw{width:40px;height:23px;border-radius:999px;border:none;flex-shrink:0;padding:0;cursor:pointer;
+    position:relative;background:var(--surface-3);transition:background .2s}
+  .sw::after{content:'';position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;
+    background:#8a8a8a;transition:transform .2s,background .2s}
+  .sw.on{background:var(--green)}
+  .sw.on::after{transform:translateX(17px);background:#fff}
+
+  /* ── payment method: equal-weight radio options ── */
+  .pay-sect{margin:16px 16px 0}
+  .sect-h{font-size:13px;font-weight:700;color:var(--text);margin-bottom:9px}
+  .pm{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;
+    padding:12px 13px;display:flex;align-items:flex-start;gap:11px;margin-bottom:8px;cursor:pointer}
+  .pm.sel{border-color:var(--border-2);background:var(--surface-3)}
+  .radio{width:18px;height:18px;border-radius:50%;border:1.6px solid #5a5a5a;flex-shrink:0;margin-top:1px;
+    display:flex;align-items:center;justify-content:center}
+  .pm.sel .radio{border-color:var(--text)}
+  .pm.sel .radio::after{content:'';width:9px;height:9px;border-radius:50%;background:var(--text)}
+  .pm .b{flex:1;min-width:0}
+  .pm .b .l{font-size:13.5px;font-weight:700;color:var(--text)}
+  .pm .b .l em{font-family:'Playfair Display',serif;font-style:italic;font-weight:700}
+  .pm .b .s{font-size:11.5px;font-weight:500;color:var(--text-3);margin-top:2px;line-height:16px}
+  .pm .amt{font-size:14px;font-weight:800;color:var(--text);flex-shrink:0}
+
+  .sched{display:flex;gap:7px;margin-top:10px}
+  .sched .c{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+    border-radius:9px;padding:7px 8px}
+  .sched .c .m{font-size:9px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3)}
+  .sched .c .a{font-size:13px;font-weight:800;color:var(--text);margin-top:2px}
+
+  /* ── bill: full disclosure, no hidden lines ── */
+  .bill{margin:16px 16px 0;background:var(--surface-2);border-radius:12px;padding:13px}
+  .bill .r{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0}
+  .bill .r .l{font-size:12.5px;font-weight:500;color:var(--text-2)}
+  .bill .r .v{font-size:12.5px;font-weight:700;color:var(--text)}
+  .bill .r .v.g{color:var(--green)}
+  .bill .tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;
+    padding-top:10px;border-top:.5px solid var(--border-2)}
+  .bill .tot .l{font-size:13.5px;font-weight:800;color:var(--text)}
+  .bill .tot .v{font-size:16px;font-weight:800;color:var(--text)}
+  .bill .fine{font-size:10.5px;font-weight:500;color:var(--text-3);margin-top:9px;line-height:15px}
+
+
+  /* ══ PAYMENT METHODS PAGE ══ */
+  .sheet{position:absolute;inset:0;background:var(--surface);z-index:5;display:none;
+    flex-direction:column;border-radius:48px;overflow:hidden}
+  .sheet.open{display:flex}
+  .sheet-bar{padding:14px 18px 6px;display:flex;align-items:center}
+  .sheet-bar .x{font-size:22px;font-weight:400;color:var(--text);cursor:pointer;line-height:22px}
+  .sheet-body{flex:1;overflow-y:auto;padding:6px 16px 120px;scrollbar-width:none}
+  .sheet-body::-webkit-scrollbar{width:0}
+
+  .amt-card{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;
+    padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .amt-card .a{flex:1;min-width:0}
+  .amt-card .a .v{font-size:21px;font-weight:800;color:var(--text);letter-spacing:-.5px}
+  .amt-card .a .s{font-size:12.5px;font-weight:700;color:var(--green);margin-top:2px}
+  .amt-card .vd{background:var(--surface-3);border:none;border-radius:999px;padding:9px 15px;
+    font-family:'Figtree',sans-serif;font-size:12.5px;font-weight:700;color:var(--text);cursor:pointer;flex-shrink:0}
+
+  .meth{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;
+    padding:13px 14px;margin-bottom:10px;cursor:pointer}
+  .meth.sel{border-color:var(--border-2);background:var(--surface-3)}
+  .meth .top{display:flex;align-items:flex-start;gap:11px}
+  .meth .ic{width:26px;height:26px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;
+    justify-content:center;font-size:13px;background:var(--surface-3)}
+  .meth .tt{flex:1;min-width:0}
+  .meth .tt .l{font-size:14px;font-weight:700;color:var(--text)}
+  .meth .tt .l em{font-family:'Playfair Display',serif;font-style:italic;font-weight:700}
+  .meth .tt .s{font-size:11.5px;font-weight:500;color:var(--text-3);margin-top:3px;line-height:16px}
+  .meth .tt .lim{font-size:11.5px;font-weight:700;color:var(--text-2);margin-top:6px;
+    border-bottom:1px dotted var(--text-3);display:inline-block;padding-bottom:1px}
+  .meth .radio{width:19px;height:19px;border-radius:50%;border:1.6px solid #5a5a5a;flex-shrink:0;margin-top:2px;
+    display:flex;align-items:center;justify-content:center}
+  .meth.sel .radio{border-color:var(--text)}
+  .meth.sel .radio::after{content:'';width:9px;height:9px;border-radius:50%;background:var(--text)}
+  .meth .chev{font-size:14px;color:var(--text-3);flex-shrink:0;margin-top:2px}
+  .link-btn{width:100%;margin-top:12px;border:none;border-radius:999px;padding:13px;
+    font-family:'Figtree',sans-serif;font-size:14px;font-weight:800;background:var(--cta);color:var(--cta-ink);cursor:pointer}
+  .sched-s{display:flex;gap:7px;margin-top:10px}
+  .sched-s .c{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+    border-radius:9px;padding:6px 8px}
+  .sched-s .c .m{font-size:9px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3)}
+  .sched-s .c .a{font-size:12.5px;font-weight:800;color:var(--text);margin-top:2px}
+  .sheet-fine{font-size:10.5px;font-weight:500;color:var(--text-3);line-height:15px;margin:2px 2px 0}
+  .btn[disabled]{opacity:.35;cursor:not-allowed}
+
+  /* ── sticky ── */
+  .sticky{position:absolute;bottom:0;left:0;right:0;padding:12px 16px 26px;
+    background:linear-gradient(to top,var(--surface) 66%,rgba(13,13,13,0));backdrop-filter:blur(30px)}
+  .cta-row{display:flex;gap:10px}
+  .cta-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .btn{width:100%;border:none;border-radius:999px;padding:15px 8px;font-family:'Figtree',sans-serif;
+    font-size:14.5px;font-weight:800;cursor:pointer;background:var(--cta);color:var(--cta-ink)}
+  .btn:active{opacity:.88}
+  .cta-col .sub{font-size:11px;font-weight:600;color:var(--text-2);text-align:center;line-height:15px}
+  .cta-col .sub em{font-family:'Playfair Display',serif;font-style:italic;font-weight:700;color:var(--text)}
+  .cta-col .sub .t3{color:var(--text-3);font-weight:500}
+  .cta-row .btn{flex:1;width:auto;font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><div class="batt"></div></div>
+
+    <div class="top-bar">
+      <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <span class="screen-title">Cart</span>
+      <div class="coin-pill"><span class="coin-pip">P</span><span class="lbl">9,940</span></div>
+    </div>
+
+    <div class="content">
+      <div class="addr">
+        <span class="pin">📍</span>
+        <div class="t"><div class="l">Deliver to Mark &amp; Shilpa's</div>
+          <div class="s">Phase 3, 308, Golden Park Apartment, Bengaluru 560103</div></div>
+        <span class="ch">Change</span>
+      </div>
+
+      <div class="item" style="margin-top:12px">
+        <div class="thumb"><img src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=200&q=80" alt=""></div>
+        <div class="d">
+          <div class="b">Noise</div>
+          <div class="n">ColorFit Pro 5 Max Smartwatch</div>
+          <div class="m">Black · Delivery Wed, 24 Jan</div>
+          <div class="p">₹3,000 <s>₹5,000</s></div>
+        </div>
+        <div class="qty"><b>−</b><span>1</span><b>+</b></div>
+      </div>
+
+      <div class="coinrow">
+        <span class="coin-pip" style="width:22px;height:22px;font-size:12px">P</span>
+        <div class="t"><div class="l">Pay using POPcoins</div>
+          <div class="s">Save ₹315 using 315 coins · balance 9,940</div></div>
+        <button class="sw on" id="sw-coins"></button>
+      </div>
+
+      <div class="bill">
+        <div class="r"><span class="l">Item total</span><span class="v">₹3,000</span></div>
+        <div class="r"><span class="l">POPcoin discount (315 coins)</span><span class="v g">−₹315</span></div>
+        <div class="r"><span class="l">Delivery</span><span class="v g">Free</span></div>
+        <div class="r"><span class="l">Interest</span><span class="v">₹0 (0% p.a.)</span></div>
+        <div class="r"><span class="l">Processing / late fees</span><span class="v">₹0</span></div>
+        <div class="tot"><span class="l">Total payable</span><span class="v" id="bill-total">₹2,685</span></div>
+        <div class="fine" id="bill-fine">Same total on both payment methods. POPchop is a credit facility repaid in 3 monthly instalments of ₹895; missed instalments may affect your credit score. Full terms shown before you confirm.</div>
+      </div>
+    </div>
+
+
+    <div class="sheet" id="sheet">
+      <div class="status-bar"><span class="time">9:41</span><div class="batt"></div></div>
+      <div class="sheet-bar"><span class="x" id="sheet-x">✕</span></div>
+
+      <div class="sheet-body">
+        <div class="amt-card">
+          <div class="a"><div class="v" id="sh-amt">₹2,685</div><div class="s" id="sh-save">Saving ₹315</div></div>
+          <button class="vd">View details</button>
+        </div>
+
+        <div class="meth" data-m="chop">
+          <div class="top">
+            <div class="ic"><span style="font-family:'Playfair Display',serif;font-style:italic;font-weight:700;font-size:12px">P</span></div>
+            <div class="tt">
+              <div class="l"><em>POPchop</em> — Pay in 3</div>
+              <div class="s">Credit facility · ₹0 today, then 3 monthly instalments · 0% interest, no fees</div>
+              <div class="sched-s">
+                <div class="c"><div class="m">12 Jan</div><div class="a">₹895</div></div>
+                <div class="c"><div class="m">12 Feb</div><div class="a">₹895</div></div>
+                <div class="c"><div class="m">12 Mar</div><div class="a">₹895</div></div>
+              </div>
+              <div class="lim">Check limit</div>
+            </div>
+            <div class="radio"></div>
+          </div>
+        </div>
+
+        <div class="meth" data-m="popupi">
+          <div class="top">
+            <div class="ic"><span class="coin-pip" style="width:18px;height:18px;font-size:10px">P</span></div>
+            <div class="tt">
+              <div class="l">POP UPI</div>
+              <div class="s">Pay with POP UPI to get up to 5% POPcoins on your order</div>
+            </div>
+            <div class="radio"></div>
+          </div>
+          <button class="link-btn">Link to POP UPI</button>
+        </div>
+
+        <div class="meth" data-m="card">
+          <div class="top">
+            <div class="ic">💳</div>
+            <div class="tt"><div class="l">Debit card / credit card</div></div>
+            <div class="chev">⌄</div>
+          </div>
+        </div>
+
+        <div class="meth" data-m="upi">
+          <div class="top">
+            <div class="ic">📱</div>
+            <div class="tt"><div class="l">Other UPI apps</div></div>
+            <div class="chev">⌄</div>
+          </div>
+        </div>
+
+        <div class="meth" data-m="cod">
+          <div class="top">
+            <div class="ic">💵</div>
+            <div class="tt">
+              <div class="l">Cash on delivery</div>
+              <div class="s">Pay by cash, card or any UPI app at the time of delivery. Ask your delivery executive for these options.</div>
+            </div>
+            <div class="radio"></div>
+          </div>
+        </div>
+
+        <div class="sheet-fine">All methods charge the same total. POPchop is a credit facility; missed instalments may affect your credit score. Full terms are shown before you confirm.</div>
+      </div>
+
+      <div class="sticky">
+        <div class="cta-row"><button class="btn" id="sheet-pay" disabled>Select a payment method</button></div>
+      </div>
+    </div>
+
+    <div class="sticky">
+      <div class="cta-row">
+        <button class="btn" id="btn-full">Pay full ₹2,685</button>
+        <button class="btn" id="btn-chop">Pay ₹0 with <em>POPchop</em></button>
+      </div>
+    </div>
+  </div>
+  <div class="cap"><b>Option 1 — Cart, two CTAs → payment methods page.</b> Identical pills; either CTA opens the same method list. “Pay ₹0” arrives with POPchop picked, “Pay full” with nothing picked.</div>
+</div>
+
+<script>
+  const ITEM = 3000, COIN = 315;
+  let coinsOn = true, method = 'full';
+  const rupee = n => '₹' + n.toLocaleString('en-IN');
+
+  function renderCTAs(total){
+    document.getElementById('btn-full').textContent = 'Pay full ' + rupee(total);
+    document.getElementById('btn-chop').innerHTML = 'Pay ₹0 with <em>POPchop</em>';
+  }
+  function render(){
+    const total = ITEM - (coinsOn ? COIN : 0);
+    const per = Math.round(total/3);
+    document.getElementById('bill-total').textContent = rupee(total);
+    document.getElementById('sw-coins').classList.toggle('on', coinsOn);
+    document.querySelectorAll('.bill .r .v')[1].textContent = coinsOn ? '−' + rupee(COIN) : '₹0';
+    renderCTAs(total);
+    document.getElementById('bill-fine').textContent =
+      'Same total on both payment methods. POPchop is a credit facility repaid in 3 monthly instalments of '
+      + rupee(per) + '; missed instalments may affect your credit score. Full terms shown before you confirm.';
+  }
+
+  document.getElementById('sw-coins').addEventListener('click', e=>{ e.stopPropagation(); coinsOn = !coinsOn; render(); });
+  const sheet = document.getElementById('sheet');
+  let picked = null;
+  function openSheet(){
+    const total = ITEM - (coinsOn ? COIN : 0);
+    document.getElementById('sh-amt').textContent = rupee(total);
+    document.getElementById('sh-save').textContent = coinsOn ? 'Saving ' + rupee(COIN) : 'No coins applied';
+    document.querySelectorAll('.sched-s .a').forEach(el=> el.textContent = rupee(Math.round(total/3)));
+    sheet.classList.add('open');
+  }
+  document.getElementById('btn-full').addEventListener('click', ()=> openSheet());
+  document.getElementById('btn-chop').addEventListener('click', ()=>{ openSheet(); selectMethod('chop'); });
+  document.getElementById('sheet-x').addEventListener('click', ()=> sheet.classList.remove('open'));
+  function selectMethod(key){
+    const m = document.querySelector('.meth[data-m="' + key + '"]');
+    if(!m) return;
+    picked = key;
+    document.querySelectorAll('.meth').forEach(x=> x.classList.toggle('sel', x === m));
+    const pay = document.getElementById('sheet-pay'), total = ITEM - (coinsOn ? COIN : 0);
+    pay.disabled = false;
+    pay.textContent = key === 'chop' ? 'Pay ₹0 now' : 'Pay ' + rupee(total);
+  }
+  document.querySelectorAll('.meth').forEach(m=>{
+    m.addEventListener('click', ()=>{
+      if(m.dataset.m === 'card' || m.dataset.m === 'upi') return;   /* collapsed groups expand instead */
+      selectMethod(m.dataset.m);
+    });
+  });
+
+  /* method chosen on the PDP arrives as #m=chop | #m=full */
+  const fromPDP = (location.hash.match(/m=(\w+)/) || [])[1];
+  if(fromPDP === 'chop') selectMethod('chop');
+  if(location.hash.indexOf('pay') > -1) openSheet();
+  render();
+</script>
+</body>
+</html>

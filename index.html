@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<title>POP Shop — RBI-neutral pricing prototypes</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0d0d0d;color:#f2f2f2;font-family:'Figtree',sans-serif;padding:48px 24px;display:flex;justify-content:center}
+  .w{max-width:560px;width:100%}
+  h1{font-size:22px;font-weight:800;letter-spacing:-.4px}
+  p.sub{font-size:13px;color:#808080;margin-top:6px;line-height:19px}
+  a.row{display:flex;align-items:center;gap:12px;background:#1a1a1a;border:1px solid #262626;border-radius:14px;
+    padding:15px 16px;margin-top:10px;text-decoration:none;color:inherit}
+  a.row:hover{background:#242424}
+  .n{width:26px;height:26px;border-radius:8px;background:#242424;display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:800;color:#b3b3b3;flex-shrink:0}
+  .t{flex:1}
+  .t .l{font-size:14px;font-weight:700}
+  .t .s{font-size:11.5px;color:#808080;margin-top:2px}
+  .go{color:#808080;font-size:15px}
+</style></head><body><div class="w">
+  <h1>POP Shop — pricing &amp; payment-method prototypes</h1>
+  <p class="sub">Neutral-by-default builds for the RBI dark-pattern review. PDP “Add to cart” carries the selected method into the cart.</p>
+  <a class="row" href="pdp-tabs.html"><span class="n">3</span><span class="t"><span class="l">PDP · tab view</span><span class="s">Radio inside the panel · add <code>#emi</code> for the EMI tab</span></span><span class="go">›</span></a>
+  <a class="row" href="pdp-accordion.html"><span class="n">4</span><span class="t"><span class="l">PDP · accordion (base)</span><span class="s">Pay-in-full first, nothing pre-selected</span></span><span class="go">›</span></a>
+  <a class="row" href="cart-twocta.html"><span class="n">1a</span><span class="t"><span class="l">Cart · two CTAs — equal treatment</span><span class="s">Identical pills, both open the payment page</span></span><span class="go">›</span></a>
+  <a class="row" href="cart-twocta-primary.html"><span class="n">1b</span><span class="t"><span class="l">Cart · two CTAs — primary + secondary</span><span class="s">POPchop filled, pay-in-full outlined</span></span><span class="go">›</span></a>
+  <a class="row" href="cart-twocta-tabs.html"><span class="n">1c</span><span class="t"><span class="l">Cart · method tabs + POPchop CTA</span><span class="s">Left: POPchop / Other payment options · Right: pay CTA</span></span><span class="go">›</span></a>
+  <a class="row" href="cart-onecta.html"><span class="n">2</span><span class="t"><span class="l">Cart · single CTA</span><span class="s">“Pay now” → payment methods page · <code>#pay&amp;m=chop</code></span></span><span class="go">›</span></a>
+</div></body></html>
